@@ -1,0 +1,585 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="千星映像" Width="1240" Height="800" MinWidth="980" MinHeight="640"
+ WindowStartupLocation="CenterScreen" Background="#121217" Foreground="#E8E8E8" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12.5"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <SolidColorBrush x:Key="panel" Color="#19191E"/>
+  <SolidColorBrush x:Key="field" Color="#222227"/>
+  <SolidColorBrush x:Key="fieldHover" Color="#27272C"/>
+  <SolidColorBrush x:Key="line" Color="#26262B"/>
+  <SolidColorBrush x:Key="line2" Color="#333338"/>
+  <SolidColorBrush x:Key="line3" Color="#4A4A4F"/>
+  <SolidColorBrush x:Key="text" Color="#E8E8E8"/>
+  <SolidColorBrush x:Key="muted" Color="#9C9C9C"/>
+  <SolidColorBrush x:Key="dim" Color="#686868"/>
+  <SolidColorBrush x:Key="accent" Color="#E8A93A"/>
+  <SolidColorBrush x:Key="accentSoft" Color="#2B2317"/>
+  <SolidColorBrush x:Key="onAccent" Color="#1B1B1F"/>
+  <SolidColorBrush x:Key="bad" Color="#E0644F"/>
+
+  <Style TargetType="ToolTip">
+   <Setter Property="Background" Value="#26262B"/><Setter Property="Foreground" Value="#E8E8E8"/>
+   <Setter Property="BorderBrush" Value="#3A3A3F"/><Setter Property="Padding" Value="9,6"/><Setter Property="MaxWidth" Value="360"/>
+   <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- 按钮：默认是细边框的次要按钮 -->
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderBrush" Value="{StaticResource line3}"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="12,5"/><Setter Property="MinHeight" Value="30"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="5">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#26262B"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Background" Value="#303035"/></Trigger>
+     <Trigger Property="Tag" Value="on"><Setter TargetName="bg" Property="Background" Value="#303035"/><Setter TargetName="bg" Property="BorderBrush" Value="#303035"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".35"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="flat" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="10,4"/>
+  </Style>
+  <Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{StaticResource accent}"/><Setter Property="BorderBrush" Value="{StaticResource accent}"/>
+   <Setter Property="Foreground" Value="{StaticResource onAccent}"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="bg" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="5">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#F0B752"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Background" Value="#CF9430"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".35"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <!-- 分段按钮（原片 / 成片） -->
+  <Style x:Key="segment" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="12,3"/><Setter Property="MinHeight" Value="24"/>
+   <Setter Property="Foreground" Value="{StaticResource muted}"/>
+   <Style.Triggers><Trigger Property="Tag" Value="on"><Setter Property="Foreground" Value="{StaticResource text}"/></Trigger></Style.Triggers>
+  </Style>
+
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="{StaticResource field}"/><Setter Property="Foreground" Value="{StaticResource text}"/>
+   <Setter Property="BorderBrush" Value="{StaticResource line2}"/><Setter Property="CaretBrush" Value="#E8E8E8"/>
+   <Setter Property="SelectionBrush" Value="#E8A93A"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Padding" Value="7,0"/><Setter Property="Height" Value="30"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border x:Name="box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5">
+     <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource fieldHover}"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#8A7444"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <StackPanel x:Name="root" Orientation="Horizontal" Background="Transparent">
+     <Border x:Name="box" Width="15" Height="15" CornerRadius="4" BorderThickness="1" BorderBrush="#555" Background="{StaticResource field}" VerticalAlignment="Center">
+      <Path x:Name="mark" Data="M2.5,6.5 L5.2,9.2 L10.5,3.5" Stroke="{StaticResource onAccent}" StrokeThickness="1.8" Visibility="Collapsed"/>
+     </Border>
+     <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#8C8C8C"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource accent}"/><Setter TargetName="box" Property="BorderBrush" Value="{StaticResource accent}"/><Setter TargetName="mark" Property="Visibility" Value="Visible"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="root" Property="Opacity" Value=".4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <!-- 开关（细节设置） -->
+  <Style x:Key="switch" TargetType="CheckBox">
+   <Setter Property="Foreground" Value="{StaticResource muted}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <DockPanel Background="Transparent">
+     <Border x:Name="track" DockPanel.Dock="Right" Width="30" Height="17" CornerRadius="8.5" Background="#2E2E33" VerticalAlignment="Center">
+      <Ellipse x:Name="knob" Width="13" Height="13" Fill="#9C9C9C" HorizontalAlignment="Left" Margin="2,0"/>
+     </Border>
+     <ContentPresenter VerticalAlignment="Center"/>
+    </DockPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="track" Property="Background" Value="{StaticResource accent}"/>
+      <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="knob" Property="Fill" Value="{StaticResource onAccent}"/>
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+    <Border x:Name="bg" Background="Transparent" Padding="10,7" CornerRadius="4"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bg" Property="Background" Value="#2E2E33"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource accent}"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="Height" Value="30"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+       <Border x:Name="b" Background="{StaticResource field}" BorderBrush="{StaticResource line2}" BorderThickness="1" CornerRadius="5">
+        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Data="M0,0 L4,4 L8,0" Stroke="{StaticResource muted}" StrokeThickness="1.4"/>
+       </Border>
+       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource fieldHover}"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <ContentPresenter IsHitTestVisible="False" Margin="9,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+      Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+     <Popup x:Name="PART_Popup" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+      <Border Background="#222227" BorderBrush="#3A3A3F" BorderThickness="1" CornerRadius="6" Margin="0,3,0,0" Padding="3"
+       MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+       <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- 右键菜单 -->
+  <Style TargetType="ContextMenu">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="FontSize" Value="12.5"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+    <Border Background="#222227" BorderBrush="#3A3A3F" BorderThickness="1" CornerRadius="6" Padding="4">
+     <StackPanel IsItemsHost="True"/>
+    </Border>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+    <Border x:Name="bg" Background="Transparent" Padding="12,7" CornerRadius="4" MinWidth="190">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource dim}" Margin="24,0,0,0" FontFamily="Consolas"/>
+      <ContentPresenter ContentSource="Header"/>
+     </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bg" Property="Background" Value="#2E2E33"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Separator"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Background="#333" Margin="6,4"/></ControlTemplate></Setter.Value></Setter></Style>
+
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="8"/><Setter Property="MinWidth" Value="8"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Track x:Name="PART_Track" IsDirectionReversed="True">
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#35353A" CornerRadius="3" Margin="2,0"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+    </Track>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- 折叠分组：标题用浅色文字，不继承系统黑色 -->
+  <Style TargetType="Expander">
+   <Setter Property="Foreground" Value="{StaticResource text}"/><Setter Property="IsExpanded" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Expander">
+    <DockPanel>
+     <ToggleButton DockPanel.Dock="Top" Cursor="Hand" Focusable="False" Content="{TemplateBinding Header}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+       <Border Background="Transparent" Padding="0,13,0,11" BorderBrush="{StaticResource line}" BorderThickness="0,1,0,0">
+        <DockPanel>
+         <Path x:Name="arrow" DockPanel.Dock="Right" Data="M0,0 L4,4 L8,0" Stroke="{StaticResource dim}" StrokeThickness="1.4" VerticalAlignment="Center" Margin="0,0,3,0"/>
+         <ContentPresenter TextElement.Foreground="{StaticResource muted}" TextElement.FontWeight="SemiBold" TextElement.FontSize="12"/>
+        </DockPanel>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="arrow" Property="Data" Value="M0,4 L4,0 L8,4"/></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource muted}"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <ContentPresenter x:Name="body" Visibility="Collapsed" Margin="0,0,0,12"/>
+    </DockPanel>
+    <ControlTemplate.Triggers><Trigger Property="IsExpanded" Value="True"><Setter TargetName="body" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <Style TargetType="ProgressBar">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+    <Grid>
+     <Border x:Name="PART_Track" Background="#26262B" CornerRadius="1.5"/>
+     <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{StaticResource accent}" CornerRadius="1.5"/>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <Style x:Key="label" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource muted}"/><Setter Property="Margin" Value="0,12,0,5"/><Setter Property="FontSize" Value="11.5"/></Style>
+  <Style x:Key="section" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource dim}"/><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,22,0,0"/></Style>
+  <Style x:Key="note" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource dim}"/><Setter Property="FontSize" Value="11.5"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6,0,0"/></Style>
+ </Window.Resources>
+
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="56"/></Grid.RowDefinitions>
+
+  <!-- 顶栏 -->
+  <Border Background="{StaticResource panel}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1" Padding="16,0,12,0">
+   <Grid VerticalAlignment="Center">
+    <!-- 模式切换：动画 / 音乐 / 图片 -->
+    <Border HorizontalAlignment="Center" Background="#111116" CornerRadius="8" Padding="3" BorderBrush="{StaticResource line}" BorderThickness="1">
+     <Grid Width="252" Height="28">
+      <Border x:Name="ModeThumb" Width="84" HorizontalAlignment="Left" CornerRadius="6" Background="#2C2C31">
+       <Border.RenderTransform><TranslateTransform x:Name="ModeShift"/></Border.RenderTransform>
+      </Border>
+      <UniformGrid Columns="3">
+       <Button x:Name="ModeVideo" Content="动画" Style="{StaticResource segment}" Tag="on" MinHeight="28" FontWeight="SemiBold"/>
+       <Button x:Name="ModeMusic" Content="音乐" Style="{StaticResource segment}" MinHeight="28" FontWeight="SemiBold"/>
+       <Button x:Name="ModeImage" Content="图片" Style="{StaticResource segment}" MinHeight="28" FontWeight="SemiBold"/>
+      </UniformGrid>
+     </Grid>
+    </Border>
+    <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Button x:Name="Queue" Content="批量队列" Style="{StaticResource flat}" Foreground="{StaticResource muted}" ToolTip="把多个片段排队，按顺序导出到同一个目录"/>
+     <Button x:Name="Help" Content="使用说明" Style="{StaticResource flat}" Foreground="{StaticResource muted}"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Border Width="20" Height="20" CornerRadius="5" Background="#1B1B1F" BorderBrush="#333338" BorderThickness="1" Margin="0,0,10,0">
+      <Grid>
+       <Path Fill="{StaticResource accent}" Data="M 6.5,5 L 6.5,14 Q 6.5,15 7.4,14.5 L 14.3,10.6 Q 15,10 14.3,9.4 L 7.4,5.5 Q 6.5,5 6.5,6 Z"/>
+       <Path Fill="#1B1B1F" Data="M 9.6,8.1 L 10.1,9.5 L 11.5,10 L 10.1,10.5 L 9.6,11.9 L 9.1,10.5 L 7.7,10 L 9.1,9.5 Z"/>
+      </Grid>
+     </Border>
+     <TextBlock Text="千星映像" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Version" Text="1.4" Foreground="{StaticResource dim}" VerticalAlignment="Center" Margin="8,1,22,0" FontSize="11.5"/>
+     <Border Width="1" Height="18" Background="{StaticResource line2}" Margin="0,0,10,0"/>
+     <StackPanel x:Name="ProjectButtons" Orientation="Horizontal">
+      <Button x:Name="Import" Style="{StaticResource flat}" ToolTip="Ctrl+I，也可以把视频拖进窗口">
+       <StackPanel Orientation="Horizontal"><Path Data="M6,0 L6,8 M2.5,4.5 L6,8 L9.5,4.5 M0,11 L12,11" Stroke="#E8E8E8" StrokeThickness="1.4" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Text="导入视频"/></StackPanel>
+      </Button>
+     </StackPanel>
+    </StackPanel>
+    </DockPanel>
+   </Grid>
+  </Border>
+
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="324"/></Grid.ColumnDefinitions>
+
+   <!-- 音乐：钢琴卷帘和试听 -->
+   <Grid x:Name="MusicView" Margin="20,14,20,6" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/><RowDefinition Height="50"/></Grid.RowDefinitions>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock x:Name="MusicFile" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" MaxWidth="520" Text="还没有乐谱"/>
+     <TextBlock x:Name="MusicMeta" Foreground="{StaticResource dim}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <Border Grid.Row="1" Background="#0A0A0F" CornerRadius="8" Margin="0,8,0,0" ClipToBounds="True">
+     <Grid>
+      <Canvas x:Name="Roll" ClipToBounds="True" Margin="14"/>
+      <TextBlock x:Name="MusicEmpty" Text="把 MIDI 拖进窗口，或在右侧选择乐谱" Foreground="{StaticResource dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Grid>
+    </Border>
+    <DockPanel Grid.Row="2" VerticalAlignment="Center">
+     <Button x:Name="Listen" DockPanel.Dock="Left" Width="38" Height="38" Padding="0" IsEnabled="False" ToolTip="试听：用正弦音近似，只代表音高和节奏，不是游戏里的音色">
+      <Button.Template><ControlTemplate TargetType="Button">
+       <Border x:Name="bg" Background="#222227" BorderBrush="#3A3A3F" BorderThickness="1" CornerRadius="19"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#2C2C31"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".35"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Button.Template>
+      <Path x:Name="ListenIcon" Data="M0,0 L10,6 L0,12 Z" Fill="#E8E8E8" Margin="2,0,0,0"/>
+     </Button>
+     <TextBlock x:Name="MusicTime" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource muted}"/>
+     <TextBlock Text="试听为正弦音近似，只代表音高和节奏" Foreground="{StaticResource dim}" FontSize="11.5" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+    </DockPanel>
+   </Grid>
+
+   <!-- 图片：原图和拟合结果 -->
+   <Grid x:Name="ImageView" Margin="20,14,20,6" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel VerticalAlignment="Top">
+     <Border DockPanel.Dock="Right" Background="#1C1C21" CornerRadius="6" Padding="2" BorderBrush="{StaticResource line}" BorderThickness="1">
+      <StackPanel Orientation="Horizontal">
+       <Button x:Name="ImageOriginal" Content="原图" Style="{StaticResource segment}" Tag="on"/>
+       <Button x:Name="ImageResult" Content="拟合" Style="{StaticResource segment}" IsEnabled="False" ToolTip="拟合后可查看图元拼出的画面"/>
+      </StackPanel>
+     </Border>
+     <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+      <TextBlock x:Name="ImageFile" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="420" HorizontalAlignment="Left" Text="还没有图片"/>
+      <TextBlock x:Name="ImageMeta" Foreground="{StaticResource dim}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#0A0A0F" CornerRadius="8" Margin="0,8,0,0" ClipToBounds="True">
+     <Grid>
+      <Viewbox Stretch="Uniform"><Grid Width="704" Height="396" Background="Black"><Image x:Name="ImagePicture" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/></Grid></Viewbox>
+      <TextBlock x:Name="ImageEmpty" Text="把图片拖进窗口，或在右侧选择图片" Foreground="{StaticResource dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Grid>
+    </Border>
+   </Grid>
+
+   <!-- 预览 -->
+   <Grid x:Name="VideoView" Margin="20,14,20,6">
+    <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/><RowDefinition Height="50"/></Grid.RowDefinitions>
+    <DockPanel VerticalAlignment="Top">
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+      <Border Background="#1C1C21" CornerRadius="6" Padding="2" Margin="0,0,8,0" BorderBrush="{StaticResource line}" BorderThickness="1">
+       <StackPanel Orientation="Horizontal">
+        <Button x:Name="Original" Content="原片" Style="{StaticResource segment}" Tag="on"/>
+        <Button x:Name="Result" Content="成片" Style="{StaticResource segment}" IsEnabled="False" ToolTip="拟合后可查看压缩后的画面"/>
+       </StackPanel>
+      </Border>
+      <Button x:Name="Compare" Content="对比" Padding="12,3" MinHeight="28" IsEnabled="False" ToolTip="左右拖动画面上的分隔线，左侧原片，右侧拟合"/>
+     </StackPanel>
+     <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+      <TextBlock x:Name="File" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="420" HorizontalAlignment="Left"/>
+      <TextBlock x:Name="Metadata" Foreground="{StaticResource dim}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#0A0A0F" CornerRadius="8" Margin="0,8,0,0" ClipToBounds="True">
+     <Viewbox Stretch="Uniform" Margin="0">
+      <Grid x:Name="FrameView" Width="704" Height="396" Background="Black" ClipToBounds="True" RenderOptions.BitmapScalingMode="HighQuality">
+       <Image x:Name="Picture" Stretch="Fill"/>
+       <TextBlock x:Name="Subtitle" HorizontalAlignment="Center" VerticalAlignment="Bottom" TextAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,20">
+        <TextBlock.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="1" Color="Black"/></TextBlock.Effect>
+       </TextBlock>
+       <Image x:Name="Underlay" Visibility="Collapsed" Stretch="Fill"/>
+       <Canvas x:Name="Guide" Visibility="Collapsed" IsHitTestVisible="False">
+        <Border Background="#B0101015" CornerRadius="3" Canvas.Left="10" Canvas.Top="10" Padding="7,2"><TextBlock Text="原片" Foreground="White" FontSize="11"/></Border>
+        <Border Background="#B0101015" CornerRadius="3" Canvas.Right="10" Canvas.Top="10" Padding="7,2"><TextBlock Text="拟合" Foreground="White" FontSize="11"/></Border>
+        <Border x:Name="Divider" Background="White" Width="2" Height="396" Canvas.Left="351"/>
+        <Border x:Name="Grip" Background="White" CornerRadius="12" Width="24" Height="24" Canvas.Left="340" Canvas.Top="186">
+         <Path Data="M3,7 L0,4 L3,1 M9,1 L12,4 L9,7" Stroke="#16161B" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+       </Canvas>
+      </Grid>
+     </Viewbox>
+    </Border>
+    <Grid Grid.Row="2" VerticalAlignment="Center">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <TextBlock x:Name="ViewLabel" Foreground="{StaticResource dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="原片" FontSize="11.5"/>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+      <Button x:Name="Prev" Style="{StaticResource flat}" Width="32" Padding="0" ToolTip="上一帧  ←"><Path Data="M6,0 L0,5 L6,10 Z M8,0 L9.5,0 L9.5,10 L8,10 Z" Fill="#C8C8C8"/></Button>
+      <Button x:Name="Play" Width="38" Height="38" Padding="0" Margin="8,0" ToolTip="播放 / 暂停  空格" BorderBrush="{StaticResource line3}">
+       <Button.Template><ControlTemplate TargetType="Button">
+        <Border x:Name="bg" Background="#222227" BorderBrush="#3A3A3F" BorderThickness="1" CornerRadius="19"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="#2C2C31"/></Trigger>
+         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".35"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate></Button.Template>
+       <Path x:Name="PlayIcon" Data="M0,0 L10,6 L0,12 Z" Fill="#E8E8E8" Margin="2,0,0,0"/>
+      </Button>
+      <Button x:Name="Next" Style="{StaticResource flat}" Width="32" Padding="0" ToolTip="下一帧  →"><Path Data="M3.5,0 L9.5,5 L3.5,10 Z M0,0 L1.5,0 L1.5,10 L0,10 Z" Fill="#C8C8C8"/></Button>
+      <TextBlock x:Name="Time" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="{StaticResource muted}"/>
+     </StackPanel>
+     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="SaveStill" Content="保存图片 Lua" Margin="0,0,8,0" Visibility="Collapsed" Style="{StaticResource primary}" ToolTip="把这一帧的拟合结果导出成只显示这张图的 Lua。换画面后按钮消失"/>
+      <Button x:Name="Sample" Content="单帧试拟" Margin="0,0,8,0" ToolTip="用图元上限拟合当前帧，不考虑总容量"/>
+      <Button x:Name="Trial" Content="试转 2 秒" ToolTip="从播放头开始试转最多 2 秒，含帧间复用与容量压缩，不写文件"/>
+     </StackPanel>
+    </Grid>
+   </Grid>
+
+   <!-- 参数 -->
+   <Border Grid.Column="1" Background="{StaticResource panel}" BorderBrush="{StaticResource line}" BorderThickness="1,0,0,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <Grid>
+     <StackPanel x:Name="MusicSettings" Margin="20,16,18,20" Visibility="Collapsed">
+      <TextBlock Text="音乐" FontWeight="SemiBold" FontSize="14"/>
+      <TextBlock Text="乐谱" Style="{StaticResource label}" Margin="0,16,0,5"/>
+      <DockPanel><Button x:Name="PickMusic" DockPanel.Dock="Right" Content="选择" Margin="6,0,0,0"/><TextBox x:Name="MusicMidi" ToolTip=".mid 或 .midi，也可以直接把文件拖进窗口"/></DockPanel>
+      <TextBlock Text="片段名  ·  信号前缀" Style="{StaticResource label}"/>
+      <TextBox x:Name="MusicName" MaxLength="16" ToolTip="1–16 个中文、字母、数字或下划线"/>
+      <TextBlock Text="播放方式" Style="{StaticResource label}"/>
+      <ComboBox x:Name="MusicMode"><ComboBoxItem>自动播放  ·  启动后放一次</ComboBoxItem><ComboBoxItem>信号播放  ·  收到信号才放</ComboBoxItem><ComboBoxItem>循环播放</ComboBoxItem></ComboBox>
+      <TextBlock Text="音色" Style="{StaticResource label}"/>
+      <ComboBox x:Name="MusicVoice"><ComboBoxItem>多音色拟合（推荐）</ComboBoxItem><ComboBoxItem>经典单音色 10127</ComboBoxItem></ComboBox>
+      <CheckBox x:Name="MusicDrums" Content="鼓点（MIDI 第 10 通道，实验）" Margin="0,14,0,0" ToolTip="需要关卡监听「音乐鼓点」信号，见导出的接入说明。实机效果不稳定，默认关闭"/>
+      <TextBlock x:Name="MusicInfo" Style="{StaticResource note}" Margin="0,16,0,0"/>
+      <TextBlock Style="{StaticResource note}" Margin="0,10,0,0" Text="同一时刻取最高音作旋律，相邻两个音至少隔 0.18 秒。动画也拟合过时，导出会问要不要联合导出：音乐合进动画的 Player.lua，从片段第 0 秒开始。"/>
+     </StackPanel>
+     <StackPanel x:Name="ImageSettings" Margin="20,16,18,20" Visibility="Collapsed">
+      <TextBlock Text="图片" FontWeight="SemiBold" FontSize="14"/>
+      <TextBlock Text="图片文件" Style="{StaticResource label}" Margin="0,16,0,5"/>
+      <DockPanel><Button x:Name="PickImage" DockPanel.Dock="Right" Content="选择" Margin="6,0,0,0"/><TextBox x:Name="ImagePath" IsReadOnly="True" ToolTip="PNG、JPG、BMP、GIF、TIFF，也可以直接把图片拖进窗口"/></DockPanel>
+      <TextBlock Text="名称  ·  信号前缀" Style="{StaticResource label}"/>
+      <TextBox x:Name="ImageName" MaxLength="16" ToolTip="1–16 个中文、字母、数字或下划线"/>
+      <TextBlock Text="显示方式" Style="{StaticResource label}"/>
+      <ComboBox x:Name="ImageMode"><ComboBoxItem>常显  ·  启动后一直显示</ComboBoxItem><ComboBoxItem>信号控制  ·  收到信号才显示</ComboBoxItem></ComboBox>
+      <UniformGrid Columns="2">
+       <StackPanel Margin="0,0,8,0"><TextBlock Text="图元数" Style="{StaticResource label}"/><TextBox x:Name="ImageCap" ToolTip="16–8000。越多越细，Lua 越大"/></StackPanel>
+       <StackPanel><TextBlock Text="构图" Style="{StaticResource label}"/><ComboBox x:Name="ImageFraming"><ComboBoxItem>等比留边</ComboBoxItem><ComboBoxItem>居中裁切</ComboBoxItem></ComboBox></StackPanel>
+      </UniformGrid>
+      <TextBlock Text="拟合分辨率" Style="{StaticResource label}"/>
+      <ComboBox x:Name="ImageWidth"><ComboBoxItem>512 × 288</ComboBoxItem><ComboBoxItem>704 × 396</ComboBoxItem><ComboBoxItem>960 × 540</ComboBoxItem><ComboBoxItem>1280 × 720</ComboBoxItem><ComboBoxItem>1920 × 1080</ComboBoxItem></ComboBox>
+      <TextBlock Text="背景  ·  抠像阈值" Style="{StaticResource label}"/>
+      <DockPanel>
+       <TextBox x:Name="ImageThreshold" DockPanel.Dock="Right" Width="48" Margin="8,0,0,0" ToolTip="0–200。黑底可从 12–24 开始试"/>
+       <ComboBox x:Name="ImageKey" ToolTip="自动：带透明通道的图保留透明，其他图不抠"><ComboBoxItem>自动</ComboBoxItem><ComboBoxItem>不抠像</ComboBoxItem><ComboBoxItem>透明通道</ComboBoxItem><ComboBoxItem>黑底</ComboBoxItem><ComboBoxItem>绿幕</ComboBoxItem><ComboBoxItem>白底</ComboBoxItem></ComboBox>
+      </DockPanel>
+      <TextBlock x:Name="ImageInfo" Style="{StaticResource note}" Margin="0,16,0,0"/>
+      <TextBlock Style="{StaticResource note}" Margin="0,10,0,0" Text="导出 Image.lua，只显示这一张图。模板索引沿用动画页「细节设置」里的容器和图片索引。"/>
+     </StackPanel>
+     <StackPanel x:Name="Settings" Margin="20,16,18,20">
+      <DockPanel>
+       <Border x:Name="PresetBadge" DockPanel.Dock="Right" CornerRadius="9" Padding="9,2" Background="{StaticResource accentSoft}" VerticalAlignment="Center">
+        <TextBlock x:Name="PresetName" Text="视频预设" Foreground="{StaticResource accent}" FontSize="11.5"/>
+       </Border>
+       <TextBlock Text="参数" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+      </DockPanel>
+
+      <TextBlock Text="用途" Style="{StaticResource label}" Margin="0,16,0,5"/>
+      <ComboBox x:Name="Preset" ToolTip="一次设置播放方式、帧率、图元和容量。改动任何一项后显示为自定义。">
+       <ComboBoxItem>视频播放</ComboBoxItem>
+       <ComboBoxItem>技能大招</ComboBoxItem>
+       <ComboBoxItem>剧情过场</ComboBoxItem>
+       <ComboBoxItem>动态背景</ComboBoxItem>
+       <ComboBoxItem IsEnabled="False">自定义</ComboBoxItem>
+      </ComboBox>
+      <TextBlock Text="播放方式" Style="{StaticResource label}"/>
+      <ComboBox x:Name="Mode"><ComboBoxItem>独立播放  ·  加载与重播</ComboBoxItem><ComboBoxItem>触发动画  ·  技能与过场</ComboBoxItem><ComboBoxItem>循环播放  ·  动态背景</ComboBoxItem></ComboBox>
+      <TextBlock x:Name="Hint" Style="{StaticResource note}"/>
+      <CheckBox x:Name="Danmaku" Content="异步弹幕" Margin="0,10,0,0" ToolTip="仅独立播放。玩家可以使用内置拼音输入法发弹幕，并看到其他玩家留下的弹幕。需要在关卡里配好字符串列表版弹幕信号、节点图和镜像存档，见导出的 AI 接入包"/>
+      <TextBlock Text="片段名  ·  信号前缀" Style="{StaticResource label}"/>
+      <TextBox x:Name="NameBox" MaxLength="16" ToolTip="1–16 个中文、字母、数字或下划线"/>
+
+      <TextBlock Text="画面" Style="{StaticResource section}"/>
+      <UniformGrid Columns="3">
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="帧率" Style="{StaticResource label}"/><TextBox x:Name="Fps" ToolTip="1–30"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="图元上限" Style="{StaticResource label}"/><TextBox x:Name="Cap" ToolTip="16–8000。手机上同时显示的图元越多越卡，测试机约 1500 以内流畅"/></StackPanel>
+       <StackPanel><TextBlock Text="预算 MB" Style="{StaticResource label}"/><TextBox x:Name="Budget" ToolTip="0.1–20，只统计 Player.lua"/></StackPanel>
+      </UniformGrid>
+      <TextBlock x:Name="Estimate" Style="{StaticResource note}" Foreground="{StaticResource muted}" ToolTip="预算只统计 Lua 文件。请为关卡其他内容预留空间。"/>
+      <UniformGrid Columns="2">
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="拟合分辨率" Style="{StaticResource label}"/>
+        <ComboBox x:Name="Resolution" ToolTip="越大细节越多、拟合越慢。导出的 Lua 大小只由预算决定，和分辨率无关。">
+         <ComboBoxItem>512 × 288</ComboBoxItem><ComboBoxItem>704 × 396</ComboBoxItem><ComboBoxItem>960 × 540</ComboBoxItem><ComboBoxItem>1280 × 720</ComboBoxItem><ComboBoxItem>1920 × 1080</ComboBoxItem>
+        </ComboBox></StackPanel>
+       <StackPanel><TextBlock Text="构图" Style="{StaticResource label}"/><ComboBox x:Name="Framing"><ComboBoxItem>等比留边</ComboBoxItem><ComboBoxItem>居中裁切</ComboBoxItem></ComboBox></StackPanel>
+      </UniformGrid>
+
+      <StackPanel x:Name="KeyBox">
+       <TextBlock Text="抠像" Style="{StaticResource section}"/>
+       <DockPanel Margin="0,10,0,0">
+        <TextBox DockPanel.Dock="Right" Width="48" x:Name="Threshold" ToolTip="0–200。黑底可从 12–24 开始试，绿幕、白底、吸管建议 6"/>
+        <TextBlock DockPanel.Dock="Right" Text="阈值" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource muted}"/>
+        <TextBox DockPanel.Dock="Right" Width="42" x:Name="KeyTol" Margin="0,0,10,0" ToolTip="背景色容差 1–200，默认 28。背景没抠干净就调大，主体缺了就调小"/>
+        <TextBlock DockPanel.Dock="Right" x:Name="KeyTolLabel" Text="容差" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource muted}"/>
+        <Border DockPanel.Dock="Right" x:Name="KeySwatch" Width="14" Height="14" CornerRadius="3" Margin="0,0,10,0" BorderThickness="1" BorderBrush="{StaticResource line3}" ToolTip="背景色。选「吸管」后在画面上点背景取色"/>
+        <ComboBox DockPanel.Dock="Right" x:Name="KeyMode" Width="66" Margin="0,0,8,0" ToolTip="黑底：暗于阈值的变透明。绿幕、白底、吸管：背景色变透明，主体暗部自动提亮"><ComboBoxItem>黑底</ComboBoxItem><ComboBoxItem>绿幕</ComboBoxItem><ComboBoxItem>白底</ComboBoxItem><ComboBoxItem>吸管</ComboBoxItem></ComboBox>
+        <CheckBox x:Name="Black" Content="开启" VerticalAlignment="Center" ToolTip="仅触发和循环模式。适合特效和单独的角色。"/>
+       </DockPanel>
+      </StackPanel>
+
+      <Expander x:Name="TriggerBox" Header="信号与事件" Margin="0,20,0,0">
+       <StackPanel>
+        <CheckBox x:Name="Notify" Content="向服务端回传信号"/>
+        <TextBlock Style="{StaticResource label}" Text="事件：播放到这一刻时向服务端发一次「事件」信号，用来同步命中、音效等玩法。格式为 秒=编号 名称，逗号分隔。也可以在时间轴上右键添加。" TextWrapping="Wrap"/>
+        <TextBox x:Name="Events" ToolTip="例如 0.45=1 命中, 1.2=2 收招。名称可省略，信号里只传编号"/>
+        <TextBlock x:Name="Signals" Style="{StaticResource note}"/>
+       </StackPanel>
+      </Expander>
+
+      <TextBlock Text="拟合质量" Style="{StaticResource label}"/>
+      <ComboBox x:Name="FitLevel" Margin="0,0,0,6">
+       <ComboBoxItem Content="快速"/><ComboBoxItem Content="标准"/><ComboBoxItem Content="精细"/><ComboBoxItem Content="极致"/><ComboBoxItem Content="自定义" IsEnabled="False"/>
+      </ComboBox>
+      <TextBlock x:Name="LevelNote" Style="{StaticResource note}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+      <Border BorderBrush="{StaticResource line}" BorderThickness="0,1,0,0" Padding="0,13,0,0">
+       <CheckBox x:Name="Advanced" Style="{StaticResource switch}" Content="细节设置" FontWeight="SemiBold" FontSize="12"/>
+      </Border>
+      <StackPanel x:Name="AdvancedBox" Visibility="Collapsed">
+       <DockPanel Margin="0,14,0,0">
+        <Button DockPanel.Dock="Right" x:Name="ResetSearch" Content="默认" ToolTip="恢复标准档和相邻帧复用" Padding="10,2" Margin="6,0,0,0"/>
+        <TextBox DockPanel.Dock="Right" x:Name="Strength" Width="62" MaxLength="5" ToolTip="每个新增图元的候选次数，1–2000。更高的数值需要更多时间。"/>
+        <TextBlock Text="搜索强度" VerticalAlignment="Center" Foreground="{StaticResource muted}"/>
+       </DockPanel>
+       <TextBlock x:Name="SearchInfo" Style="{StaticResource note}"/>
+       <CheckBox x:Name="Reuse" Content="复用相邻帧图元" Margin="0,12,0,0" ToolTip="相邻帧相似时沿用上一帧的图元，同样容量下画面更细"/>
+       <CheckBox x:Name="denseFlow" Content="光流追踪" Margin="0,8,0,0" ToolTip="依赖相邻帧复用，追踪镜头和主体移动"/>
+       <CheckBox x:Name="residualFit" Content="二次残差拟合" Margin="0,8,0,0" ToolTip="根据剩余误差重新优化图元形状和颜色"/>
+       <CheckBox x:Name="localRepair" Content="逐帧局部修补" Margin="0,8,0,0" ToolTip="针对误差大的小范围轮廓再做微调"/>
+       <TextBlock Style="{StaticResource label}" Text="播放区域  ·  水平 / 垂直偏移 · 缩放（触发和循环）" TextWrapping="Wrap"/>
+       <UniformGrid Columns="3" x:Name="AreaBox">
+        <TextBox x:Name="AreaX" Margin="0,0,6,0" ToolTip="画面中心相对屏幕中心的水平偏移，按 1280×720 画布计，±640，向右为正"/>
+        <TextBox x:Name="AreaY" Margin="0,0,6,0" ToolTip="垂直偏移，±360，向上为正"/>
+        <TextBox x:Name="AreaScale" ToolTip="0.2–1，1 为全屏。小窗时画布外有一圈窄边框遮住溢出的图元"/>
+       </UniformGrid>
+       <TextBlock Style="{StaticResource label}" Text="音乐提前量（秒，独立播放、和音乐联合导出时）"/>
+       <TextBox x:Name="Lead" ToolTip="背景音乐从发信号到出声的延迟补偿，默认 0.535"/>
+       <TextBlock Text="千星 UI 模板索引" Style="{StaticResource label}" Margin="0,16,0,5"/>
+       <UniformGrid Columns="2">
+        <StackPanel Margin="0,0,6,6"><TextBlock Text="容器" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,3"/><TextBox x:Name="ContainerId"/></StackPanel>
+        <StackPanel Margin="0,0,0,6"><TextBlock Text="图片" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,3"/><TextBox x:Name="ImageId"/></StackPanel>
+        <StackPanel Margin="0,0,6,0"><TextBlock Text="文字" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,3"/><TextBox x:Name="TextId"/></StackPanel>
+        <StackPanel><TextBlock Text="光标" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,3"/><TextBox x:Name="CursorId"/></StackPanel>
+       </UniformGrid>
+       <TextBlock Text="填写目标关卡的模板索引，工具会记住，下次打开自动填入。" Style="{StaticResource note}"/>
+      </StackPanel>
+     </StackPanel>
+     </Grid>
+    </ScrollViewer>
+   </Border>
+  </Grid>
+
+  <!-- 时间轴 -->
+  <Border x:Name="TimelineRow" Grid.Row="2" Height="112" Background="{StaticResource panel}" BorderBrush="{StaticResource line}" BorderThickness="0,1,0,1">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <StackPanel Margin="20,12,14,0">
+     <UniformGrid Columns="2">
+      <StackPanel Margin="0,0,6,0"><TextBlock Text="入点 秒" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,4"/><TextBox x:Name="Start" FontFamily="Consolas"/></StackPanel>
+      <StackPanel><TextBlock Text="出点 秒" Foreground="{StaticResource dim}" FontSize="11" Margin="0,0,0,4" ToolTip="0 表示到片尾"/><TextBox x:Name="End" FontFamily="Consolas" ToolTip="0 表示到片尾，出点不包含在片段内"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Text="右键时间轴：入点 I · 出点 O · 事件 M" Foreground="{StaticResource dim}" FontSize="11" Margin="0,9,0,0"/>
+    </StackPanel>
+    <Grid x:Name="Lane" Grid.Column="1" Background="#15151A" Cursor="IBeam" ClipToBounds="True">
+     <Grid.RowDefinitions><RowDefinition Height="24"/><RowDefinition Height="16"/><RowDefinition/></Grid.RowDefinitions>
+     <Canvas x:Name="Ruler" Margin="12,0,18,0"/>
+     <Canvas x:Name="Ticks" Grid.Row="1" Margin="12,0,18,0"/>
+     <Canvas x:Name="Range" Grid.Row="2" Margin="12,0,18,0"/>
+     <Slider x:Name="Seek" Grid.RowSpan="3" Margin="6.5,0,12.5,0" IsHitTestVisible="False" Focusable="False" SmallChange=".0625">
+      <Slider.Template><ControlTemplate TargetType="Slider">
+       <Track x:Name="PART_Track">
+        <Track.Thumb><Thumb Width="11"><Thumb.Template><ControlTemplate TargetType="Thumb">
+         <Grid Background="Transparent">
+          <Rectangle Width="1.5" Fill="#F2F2F2" HorizontalAlignment="Center"/>
+          <Path Data="M0,0 L11,0 L11,7 L5.5,12 L0,7 Z" Fill="#F2F2F2" VerticalAlignment="Top"/>
+         </Grid>
+        </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+       </Track>
+      </ControlTemplate></Slider.Template>
+     </Slider>
+    </Grid>
+   </Grid>
+  </Border>
+
+  <!-- 状态栏 -->
+  <Border Grid.Row="3" Background="{StaticResource panel}" Padding="20,0,16,0">
+   <DockPanel VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+     <Button x:Name="Cancel" Content="取消" Visibility="Collapsed" Margin="0,0,8,0"/>
+     <Button x:Name="Movie" Content="预览视频" Visibility="Collapsed" Style="{StaticResource flat}" Foreground="{StaticResource muted}" Margin="0,0,2,0" ToolTip="把拟合结果写成 1280×720 MP4，可选和原片并排对比"/>
+     <Button x:Name="Folder" Content="打开目录" Visibility="Collapsed" Style="{StaticResource flat}" Foreground="{StaticResource muted}" Margin="0,0,2,0" ToolTip="上一次导出的目录"/>
+     <Button x:Name="Copy" Content="复制 AI 说明" Visibility="Collapsed" Style="{StaticResource flat}" Foreground="{StaticResource muted}" Margin="0,0,10,0" ToolTip="复制上一次导出的 README_AI.md 和 manifest.json"/>
+     <Button x:Name="Refit" Content="重新拟合" Visibility="Collapsed" Margin="0,0,8,0" Padding="16,6"/>
+     <Button x:Name="ExportBtn" Content="开始拟合" Style="{StaticResource primary}" Padding="22,7" MinWidth="120" ToolTip="Ctrl+E"/>
+    </StackPanel>
+    <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+     <TextBlock x:Name="Status" TextTrimming="CharacterEllipsis" Foreground="#CFCFCF"/>
+     <ProgressBar x:Name="Progress" Height="3" Margin="0,7,0,0" Maximum="100"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>

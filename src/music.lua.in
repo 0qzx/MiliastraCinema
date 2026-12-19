@@ -1,0 +1,146 @@
+-- 千星映像 · Miliastra Cinema 音乐 | 1.2
+-- 只放音乐，不创建画面。挂在任意始终启用的 UI 容器上。信号约定见同目录的 AI 接入包。
+local CONTAINER=@@container@@
+local MODE="@@mode@@"   -- auto：脚本启动后播放一次；trigger：收到播放信号才播放；loop：启动后循环
+local SIGNAL=@@signals@@
+local DURATION=@@duration@@
+local SPEED,LEAD,MIN_GAP=1,0,.18
+local preRoll=0
+local floor,min,max=math.floor,math.min,math.max
+local alive,enabled,halted,paused,playing=false,true,false,true,false
+local tm,round=0,0
+local root,clock,pulse,phase,previous,source
+local quiet=0
+local score=@@score@@
+local pos,sent,failedCalls=1,0,0
+local elapsed,allow,skips=0,0,0
+local function startAudio() pos=1 end
+local function sendNote(at,p,v,d,remaining)
+ -- 单声部，只截取 10127 的同一个起音。低音仅按八度折返。
+ local bottom=remaining<.32 and 64 or 59
+ while p>83 do p=p-12 end
+ while p<bottom do p=p+12 end
+ local rate=min(2,max(.5,440*2^((p-69)/12)/493.8))
+ local a=.115+min(.045,max(0,(71-p)*.004))
+ if p<64 then a=.16-(p-59)*.004 end
+ local sig=game.ServerSignal(SIGNAL.music)
+ sig:AddInt(10127);sig:AddFloat(a);sig:AddFloat(1.0)
+ sig:AddInt(v);sig:AddFloat(rate);sig:SendSignal()
+end
+
+local function music()
+ if paused or elapsed+.000001<allow then return end
+ local target=(tm+(LEAD-preRoll)*SPEED)*100+.0001
+ local chosen
+ while pos<=#score and score[pos]<=target do
+  if chosen then skips=skips+1 end
+  chosen=pos
+  pos=pos+4
+ end
+ if not chosen then return end
+ if target-score[chosen]>13*SPEED then skips=skips+1;return end
+ -- 只补偿本次更新晚到的时间，避免低刷新率时每一音都被向上取整。
+ local late=max(0,(target-score[chosen])/(100*SPEED))
+ allow=elapsed+max(.155,MIN_GAP-late)
+ local nextAt=chosen+4
+ local remaining=((score[nextAt] or score[chosen])-score[chosen])/(100*SPEED)
+ local ok,err=pcall(sendNote,score[chosen],math.abs(score[chosen+1]),score[chosen+2],score[chosen+3],remaining)
+ if ok then
+  sent=sent+1
+  if sent==1 or failedCalls>0 then print('[Cinema] sent gap='..MIN_GAP) end
+  failedCalls=0
+ else
+  failedCalls=failedCalls+1
+  if failedCalls==1 or failedCalls%10==0 then print('[Cinema] SEND ERROR '..tostring(err)) end
+ end
+end
+@@fit@@
+local function send(name,value)
+ local ok,err=pcall(function()
+  local msg=game.ServerSignal(name)
+  msg:AddInt(value);msg:SendSignal()
+ end)
+ if not ok then print('[Cinema] '..tostring(err)) end
+end
+local function play()
+ tm=0;startAudio();allow=elapsed;paused=false;playing=true
+ round=round+1;print('[Cinema] MUSIC PLAY '..round)
+ music()
+end
+local function stop()
+ paused=true;playing=false
+end
+local function advance(dt)
+ elapsed=elapsed+dt
+ if not playing then return end
+ tm=tm+dt*SPEED
+ music()
+ if tm>=DURATION then
+  if MODE=='loop' then play()
+  else stop();send(SIGNAL.finish,round) end
+ end
+end
+local function safeFrame(dt)
+ if alive and enabled and not halted and dt>0 then
+  local ok,err=pcall(advance,min(dt,.25))
+  if not ok then halted=true;print('[Cinema] ERROR '..tostring(err)) end
+ end
+end
+local function arm()
+ phase=assert(game.Tween(clock,{anchoredPositionX=60},60))
+ phase:SetEase(Enum.EaseType.Linear);phase:SetLoops(-1);phase:Play()
+ pulse=assert(game.Tween(clock,{localRotationZ=360},1/75))
+ pulse:SetEase(Enum.EaseType.Linear);pulse:SetLoops(-1)
+ pulse:SetOnStepComplete(function()
+  if not alive or not enabled or halted then return end
+  local now=clock.anchoredPositionX
+  if type(now)~='number' then return end
+  if not previous then previous=now;return end
+  local dt=(now-previous)%60
+  if dt<.0001 then return end
+  previous=now;quiet=quiet+dt
+  if source and source~='tween' and quiet<.3 then return end
+  if source~='tween' then print('[Cinema] CLOCK Tween');source='tween' end
+  safeFrame(dt)
+ end)
+ pulse:Play()
+end
+local function start()
+ root=script.object
+ clock=assert(game.InstantiateClientUIControl(CONTAINER,root),'检查容器模板索引')
+ clock:SetSizeDelta(1,1);clock:SetAnchoredPosition(0,0)
+ pcall(function() clock:SetActive(true);clock:SetVisible(true) end)
+ alive=true
+ print('[Cinema] MUSIC START '..MODE..' '..floor(#score/4)..' notes')
+ if MODE=='trigger' then
+  script:RegisterServerSignalHandler(SIGNAL.play,function() play() end)
+  script:RegisterServerSignalHandler(SIGNAL.stop,function() stop() end)
+ else play() end
+ pcall(function() script:EnableUpdate(true) end)
+end
+function OnStart()
+ if alive or halted then return end
+ local ok,err=pcall(start)
+ if not ok then halted=true;print('[Cinema] ERROR '..tostring(err));return end
+ if not pcall(arm) then print('[Cinema] CLOCK waiting for OnUpdate') end
+end
+local function tick(dt,name)
+ if not alive or not enabled or halted or (source and source~=name) then return end
+ if type(dt)=='number' and dt>0 then
+  if not source then source=name;print('[Cinema] CLOCK '..name) end
+  quiet=0;safeFrame(dt)
+ end
+end
+function OnUpdate(dt) tick(dt,'update') end
+function OnLevelUpdate(dt) tick(dt,'level') end
+function OnEnable() enabled=true;previous=nil;quiet=0;source=nil end
+function OnDisable() enabled=false;previous=nil end
+function OnDestroy()
+ alive=false
+ if MODE=='trigger' then
+  pcall(function() script:UnregisterServerSignalHandler(SIGNAL.play) end)
+  pcall(function() script:UnregisterServerSignalHandler(SIGNAL.stop) end)
+ end
+ if pulse then pcall(function() pulse:Kill() end) end
+ if phase then pcall(function() phase:Kill() end) end
+end
