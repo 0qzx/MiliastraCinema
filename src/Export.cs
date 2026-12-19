@@ -34,7 +34,7 @@ namespace Cinema {
    if(p.events.Length>0)add(cs,p.Signal("事件"),"编号:int","按片段相对秒数发送，跳帧时依次补发。");
    if(j.notes>0)add(cs,"音乐旋律","背景音乐索引:int,开始时间:float,结束时间:float,音量:int,播放速度:float","按此顺序连接设置玩家背景音乐。");
    if(p.danmaku&&p.mode=="cinema"){
-    add(cs,"弹幕请求","批次:int","客户端准备好后按批次 1–4 依次请求其他玩家的镜像存档；11 秒没有回应会重发，每批最多 3 次。");
+    add(cs,"弹幕请求","批次:int","每轮最多 20 批，间隔至少 6 秒。11 秒未回复视为超时，每批最多尝试 3 次，失败后跳到下一批。");
     add(sc,"自身弹幕存档","弹幕码列表:string[]","玩家图先下发已读取的完整自身存档（没有时下发空列表），然后再发弹幕就绪。");
     add(sc,"弹幕就绪","允许上传:bool","告诉客户端可以发弹幕；允许上传为假时只在本局显示，不写存档。目标用在场玩家列表第 0 个。");
     add(sc,"弹幕存档下发","弹幕码列表:string[]","每份镜像存档发一次，客户端解码、过滤、去重。");
@@ -65,7 +65,8 @@ namespace Cinema {
    if(p.danmaku&&p.mode=="cinema"){
     doc.AppendLine("\n### 异步弹幕接法（字符串列表版）\n\n固定单人。玩家使用内置拼音输入法（限定汉字词库与标点），20 字以内，8 种颜色、滚动/置顶/置底、小字号/默认。打开输入暂停，关闭保留草稿。发送间隔 3 秒。未获上传权限时仅本局可见。");
     doc.AppendLine("\n1. 镜像存档：保留结构体「镜像存档」的主键、弹幕字段及「弹幕条」结构体列表（1 项），只把弹幕条的「弹幕码」成员改为字符串列表。不要把结构体列表当信号参数。旧整数存档不能直接当字符串存档，建议新建独立存档版本或在发布前清理测试旧数据。");
-    doc.AppendLine("2. 关卡图：监听「弹幕请求」，一次只请求一批，建议 4 批、每批 15 个；按批次请求随机镜像存档（事件名「随机弹幕」）。保存当前批次，获取返回后遍历每份镜像，拆结构体 → 弹幕列表第 0 项 → 拆弹幕条 → 弹幕码字符串列表，发送「弹幕存档下发」；循环完成后发送「弹幕获取完成」（原批次、成功=是），失败发成功=否。目标玩家取在场玩家列表第 0 个。");
+    doc.AppendLine("播放器按每秒视频 4 条估算目标。达到目标、连续 3 个成功批次没有新增弹幕或本轮已请求 20 批时停止。重播保留已去重的缓存，未达到目标时继续抽取。随机抽取可能重复，无法保证读到全部历史弹幕。");
+    doc.AppendLine("2. 关卡图：监听「弹幕请求」，一次只请求一批，建议每批 15 个，按收到的批次原样回传，重播时编号可超过 20，不要限制编号范围；按批次请求随机镜像存档（事件名「随机弹幕」）。保存当前批次，获取返回后遍历每份镜像，拆结构体 → 弹幕列表第 0 项 → 拆弹幕条 → 弹幕码字符串列表，发送「弹幕存档下发」；循环完成后发送「弹幕获取完成」（原批次、成功=是），失败发成功=否。目标玩家取在场玩家列表第 0 个。");
     doc.AppendLine("3. 玩家图：初始化「允许上传」「弹幕存档已初始化」布尔变量均为否。查询权限，读取自身镜像（事件名「自身弹幕」）；成功则恢复自己的完整存档，没有存档则建立含空字符串列表的弹幕条，设置已初始化。响应「弹幕请求」时，已初始化且允许上传则先发「自身弹幕存档」（自己的完整字符串列表），再发「弹幕就绪」（允许上传=是）。无权限发允许上传=否；正在读取则待下一次请求。");
     doc.AppendLine("4. 玩家图监听「弹幕发送」：允许上传 AND 弹幕存档已初始化 AND 接收到的字符串列表长度 ≤ 9。仅是分支替换弹幕条里的整个弹幕码列表、拼装原主键与镜像存档并写回自己的自定义变量；不要对列表插入值。否分支不写。玩家离开时按平台镜像存档机制上传。");
     doc.AppendLine("\n协议：每条 时间(0.1秒)|颜色(0–7)|位置(0滚动/1顶/2底)|字号(0默认/1小)|正文，条与条用 ␞ 分隔；客户端追加时每段最多 900 字符，最多 9 段，满后淘汰最旧一段。服务端只校验列表长度和权限、存取列表，不处理字符串。客户端词库和敏感词过滤不是平台审核保证，发布前需要验收，不能信任客户端数据。");
@@ -78,7 +79,7 @@ namespace Cinema {
    if(j.notes>0&&j.musicKind=="fit")doc.AppendLine("\n## 音乐\n\n多音色拟合：每个旋律音取自 "+j.voices+" 首官方背景音乐里音高最接近的一小段，用播放速度校正音高，共 "+j.notes+" 个起音"+(j.folded>0?"，其中 "+j.folded+" 个超出切片库音域、折返了八度":"")+"，提前 "+Pack.F(p.lead)+" 秒。信号参数与经典音色相同，节点图不用改。单人关卡将目标实体接玩家自身，循环与渐入渐出都关闭。每个音替换当前背景音乐，中断不撤回已发的音。多人需要自行确认来源和路由。");
    if(j.drumHits>0)doc.AppendLine("\n鼓点共 "+j.drumHits+" 次"+(j.drumDropped>0?"（另有 "+j.drumDropped+" 个音因同时发声或间隔不足 60 毫秒被省略）":"")+"，和旋律在同一时刻发出（音效和背景音乐的播放延迟、音量通道不同，需要实机试听）。接法：服务端监听「音乐鼓点」，接两个「玩家播放单次2D音效」节点，目标实体和旋律一样接玩家自身，音效资产索引分别接音效1、音效2，音量接第三个参数，播放速度填 1。音效2 为 0 时跳过第二个节点（整数大于 0 再执行）；音效1 总是有值。不要用「添加音效播放器」，它会留下常驻的播放器。");
    doc.AppendLine("\n## 给协作 AI 的任务\n\n请先读取 manifest.json 和本文，结合我的现有工程列出节点接线和最小修改。不要猜测未提供的 API、触发源或实体路由。若使用同一脚本接入，只改扩展区，保留原帧表。请检查首次进入、连续触发、提前中断、结束重播与退出后的状态清理。");
-   var meta=new {schema="miliastra-cinema/1",toolVersion="1.4",player="Player.lua",clip=p.name,mode=p.mode,durationSeconds=j.duration,
+   var meta=new {schema="miliastra-cinema/1",toolVersion="1.4.1",player="Player.lua",clip=p.name,mode=p.mode,durationSeconds=j.duration,
     quality=p.quality,searchStrength=p.Strength(),framing=p.framing,fitWidth=p.width!=704?(int?)p.width:null,reuse=p.reuse,denseFlow=p.denseFlow,residualFit=p.residualFit,localRepair=p.localRepair,shapeLimit=p.cap,fps=p.fps,frames=j.frames.Length,scriptBytes=j.bytes,budgetMB=p.budgetMB,peakShapes=j.peak,meanShapes=Math.Round(j.average,2),exactCopies=j.frames.Count(f=>f.alias>=0),
     predictedFrames=j.frames.Count(f=>f.reference>=0),keyBlack=p.blackKey,keyMode=p.blackKey>=0&&p.keyMode!="black"?p.keyMode:null,area=p.Windowed()?new{x=p.areaX,y=p.areaY,scale=p.areaScale}:null,hasSrt=j.captions>0,sourceFps=Math.Round(j.sourceFps,3),updatesPerSecond=(int)Math.Round(j.average*Math.Min(p.fps,j.sourceFps>0?j.sourceFps:p.fps)),pianoNotes=j.notes,music=j.notes>0?j.musicKind:null,drumHits=j.drumHits,leadSeconds=p.lead,danmaku=p.danmaku&&p.mode=="cinema",danmakuProtocol=p.danmaku&&p.mode=="cinema"?"string-list-v1":null,
     templates=new {p.container,p.image,p.text,p.cursor},events=p.events,signals=rows,

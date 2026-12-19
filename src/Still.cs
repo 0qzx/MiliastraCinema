@@ -156,7 +156,7 @@ namespace Cinema {
    if (rows.Count == 0) doc.AppendLine("这张图不需要节点信号。");
    else doc.AppendLine("| 方向 | 信号名 | 参数顺序 | 行为 |\n|---|---|---|---|\n" + table + "\n服务器节点图中用「发送客户端脚本信号」，目标玩家接要看到图片的玩家。");
    doc.AppendLine("\n## 给协作 AI 的任务\n\n请先读取 manifest.json 和本文，结合我的现有工程列出节点接线和最小修改。不要猜测未提供的 API、触发源或实体路由。");
-   var meta = new { schema = "miliastra-cinema-image/1", toolVersion = "1.2", script = "Image.lua", clip = p.name, mode = p.mode, shapes = shapes, fitWidth = p.width, framing = p.framing,
+   var meta = new { schema = "miliastra-cinema-image/1", toolVersion = "1.4.1", script = "Image.lua", clip = p.name, mode = p.mode, shapes = shapes, fitWidth = p.width, framing = p.framing,
     key = keyUsed, transparent = keyed, scriptBytes = bytes, templates = new { p.container, p.image }, area = new { x = p.areaX, y = p.areaY, scale = p.areaScale }, signals = rows };
    Directory.CreateDirectory(ai);
    bool published = false;

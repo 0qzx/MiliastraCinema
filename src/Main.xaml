@@ -260,7 +260,7 @@
       </Grid>
      </Border>
      <TextBlock Text="千星映像" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
-     <TextBlock x:Name="Version" Text="1.4" Foreground="{StaticResource dim}" VerticalAlignment="Center" Margin="8,1,22,0" FontSize="11.5"/>
+     <TextBlock x:Name="Version" Text="1.4.1" Foreground="{StaticResource dim}" VerticalAlignment="Center" Margin="8,1,22,0" FontSize="11.5"/>
      <Border Width="1" Height="18" Background="{StaticResource line2}" Margin="0,0,10,0"/>
      <StackPanel x:Name="ProjectButtons" Orientation="Horizontal">
       <Button x:Name="Import" Style="{StaticResource flat}" ToolTip="Ctrl+I，也可以把视频拖进窗口">

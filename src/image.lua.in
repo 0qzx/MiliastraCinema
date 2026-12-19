@@ -1,4 +1,4 @@
--- 千星映像 · Miliastra Cinema 图片 | 1.2
+-- 千星映像 · Miliastra Cinema 图片 | 1.4.1
 -- 一张静态图，挂在始终启用的全屏 UI 容器上。信号约定见同目录的 AI 接入包。
 local TEMPLATE=@@templates@@
 local MODE="@@mode@@"   -- show：脚本启动后一直显示；signal：收到显示、隐藏信号切换

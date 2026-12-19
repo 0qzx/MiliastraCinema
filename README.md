@@ -22,7 +22,7 @@
 
 需要 64 位 Windows 10 或 11 和 .NET Framework 4.8。无需安装 Python。
 
-1. 从 [Releases](../../releases/latest) 下载 `MiliastraCinema-1.4-Win64.zip`，完整解压后打开 `Cinema.exe`。请把 `CinemaCore.dll` 留在同一目录。
+1. 从 [Releases](../../releases/latest) 下载 `MiliastraCinema-1.4.1-Win64.zip`，完整解压后打开 `Cinema.exe`。请把 `CinemaCore.dll` 留在同一目录。
 2. 先用自带的三秒星芒示例，点「试转 2 秒」。拖动画面中间的白线，左边看原片，右边看拟合结果。
 3. 拖入自己的视频，建议用 H.264 编码的 MP4。选「视频」模板并应用，设好入点和出点。把播放头移到想检查的位置，再试转一次。
 4. 点「开始拟合」。完成后在「成片」里检查动作和转场，点「导出到…」。视频模式会生成 `Player.lua` 和 `AI` 文件夹。

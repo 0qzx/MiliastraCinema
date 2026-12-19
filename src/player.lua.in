@@ -1,4 +1,4 @@
--- 千星映像 · Miliastra Cinema | 1.2
+-- 千星映像 · Miliastra Cinema | 1.4.1
 -- 在启用的全屏 UI 容器上挂载。参数与信号约定见同目录的 AI 接入包。
 local TEMPLATE=@@templates@@
 local MODE,KEY,NOTICE="@@mode@@",@@key@@,@@notice@@
@@ -727,7 +727,7 @@ local dmTick,dmBuild,dmClose=(function()
 local DM_SIGNAL_SEND,DM_SIGNAL_READY='弹幕发送','弹幕就绪'
 local DM_SIGNAL_SAVES,DM_SIGNAL_REQ,DM_DONE='弹幕存档下发','弹幕请求','弹幕获取完成'
 local DM_DEBUG=false
-local net={batch=1,tries=0,waiting=false,due=1,ok=0}
+local net={batch=1,tries=0,waiting=false,due=1,ok=0,empty=0,base=0,goal=math.ceil(DURATION*4)}
 local SENTS={{'%s',1},{'%s！！',1},{'前方%s',1},{'好%s',1},{'%s%s%s',1,true},{'%s，%s',2},{'这段%s',1},{'%s打卡',1},
  {'%s在哪里',1},{'为了%s！',1},{'又是%s',1},{'最爱%s',1},
  {'%s也太%s了',2},{'%s和%s',2},{'从%s到%s',2},{'%s！%s！',2}}
@@ -1710,7 +1710,7 @@ local function dmBuild()
   if yes==nil then DM.err='缺少成功参数';return end
   net.waiting=false
   if yes==true or yes==1 then
-   net.ok=net.ok+1;net.batch=id+1;net.tries=0
+   net.ok=net.ok+1;net.batch=id+1;net.tries=0;net.check=true
   end
  end)
  DM.dirty=true
@@ -1723,12 +1723,24 @@ function DM.detach()
 end
 -- 一次仅一个在途请求。每批最多三次，失败或超时保留原编号。
 local function request()
- if stage=='complete' or net.batch>4 then return end
- if net.waiting then
-  if elapsed<net.timeout then return end
-  net.waiting=false
- end
- if elapsed<net.due or net.tries>=3 then return end
+ if stage=='complete' then net.ended=true;return end
+  if net.ended and stage=='play' then
+   net.ended=false;net.empty=0;net.check=false
+   net.batch=net.batch+1;net.tries=0;net.waiting=false;net.roundStart=net.batch
+  end
+  local n=#DM.saved
+  if net.check then
+   net.empty=n>net.base and 0 or net.empty+1
+   net.check=false
+  end
+  if n>net.base then net.empty=0 end
+  if net.waiting then
+   if elapsed<net.timeout then return end
+   net.waiting=false
+  end
+  if net.tries>=3 then net.batch=net.batch+1;net.tries=0;net.empty=0 end
+  if net.batch>=(net.roundStart or 1)+20 or n>=net.goal or net.empty>=3 or elapsed<net.due then return end
+  if net.tries==0 then net.base=n end
  net.tries=net.tries+1;DM.reqN=DM.reqN+1
  net.waiting=true;net.due=elapsed+6;net.timeout=elapsed+11
  local ok,e=pcall(function()
@@ -1740,17 +1752,17 @@ local function dmDebug(dt)
  DM.dbgT=(DM.dbgT or 0)-dt
  if DM.dbgT>0 then return end
  DM.dbgT=.5
- DM.dbg.text=string.format('请求%d 完成%d/4 收包%d 存档%d 本局%d 已播%d 过期%d %s',
+ DM.dbg.text=string.format('请求%d 完成%d 收包%d 存档%d 本局%d 已播%d 过期%d %s',
  DM.reqN,net.ok,DM.gotSaves,#DM.saved,#DM.live,DM.displayed,DM.expired,DM.err or '')
 end
 local function dmTick(dt)
  if DM.dbg then pcall(dmDebug,dt) end
  if not DM.ui then return end
+ if DM.dirty then dmIngest() end
  request()
  if not DM.ready and elapsed>=12 then DM.ready=true;DM.note.text='弹幕仅本局可见' end
  local on=stage=='play' and ready
  if on~=DM.uiOn then DM.uiOn=on;DM.ui:SetVisible(on);if not on then dmClose() end end
- if DM.dirty then dmIngest() end
  if DM.btnReady~=DM.ready then DM.btnReady=DM.ready;chipState(DM.btn,false,not DM.ready) end
  if stage~='play' then return end
  if tm<DM.lastTm-.05 or DM.reset then DM.reset=false;dmSeek() end

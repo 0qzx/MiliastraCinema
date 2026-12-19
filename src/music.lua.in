@@ -1,4 +1,4 @@
--- 千星映像 · Miliastra Cinema 音乐 | 1.2
+-- 千星映像 · Miliastra Cinema 音乐 | 1.4.1
 -- 只放音乐，不创建画面。挂在任意始终启用的 UI 容器上。信号约定见同目录的 AI 接入包。
 local CONTAINER=@@container@@
 local MODE="@@mode@@"   -- auto：脚本启动后播放一次；trigger：收到播放信号才播放；loop：启动后循环

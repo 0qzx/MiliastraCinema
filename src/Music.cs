@@ -91,7 +91,7 @@ namespace Cinema {
    doc.AppendLine("| 方向 | 信号名 | 参数顺序 | 行为 |\n|---|---|---|---|\n" + table);
    if (drumHits > 0) doc.AppendLine("鼓点接法：服务端监听「音乐鼓点」，接两个「玩家播放单次2D音效」节点，目标实体接玩家自身，音效资产索引分别接音效1、音效2，音量接第三个参数，播放速度填 1。音效和背景音乐的延迟、音量通道不同，需要实机试听。\n");
    doc.AppendLine("## 给协作 AI 的任务\n\n请先读取 manifest.json 和本文，结合我的现有工程列出节点接线和最小修改。不要猜测未提供的 API、触发源或实体路由。");
-   var meta = new { schema = "miliastra-cinema-music/1", toolVersion = "1.2", script = "Music.lua", clip = p.name, mode = p.mode, durationSeconds = duration,
+   var meta = new { schema = "miliastra-cinema-music/1", toolVersion = "1.4.1", script = "Music.lua", clip = p.name, mode = p.mode, durationSeconds = duration,
     voice = kind, notes = notes, voices = voices, folded = folded, drumHits = drumHits, scriptBytes = bytes, container = p.container, signals = rows };
    Directory.CreateDirectory(ai);
    bool published = false;
